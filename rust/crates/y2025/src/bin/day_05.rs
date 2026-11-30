@@ -1,6 +1,6 @@
 use std::ops::RangeInclusive;
 
-use aoclib::read_input;
+use aoclib::read_input_or_exit;
 
 const YEAR: i32 = 2025;
 const DAY: u8 = 5;
@@ -82,7 +82,7 @@ fn part2(_input: &str) -> i64 {
 }
 
 fn main() {
-    let input = read_input(YEAR, DAY, 1).expect("cannot read input");
+    let input = read_input_or_exit(YEAR, DAY, 1);
     println!("Part 1: {}", part1(&input));
     println!("Part 2: {}", part2(&input));
 }

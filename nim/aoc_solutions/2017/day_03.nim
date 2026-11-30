@@ -1,5 +1,5 @@
 import std/[strutils, tables, math]
-import aoclib/aoc_input
+import ../../aoclib/aoc_input
 
 const
   Year* = 2017

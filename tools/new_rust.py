@@ -1,64 +1,11 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import argparse
 import sys
-from datetime import date
 from pathlib import Path
-import requests
 
-import get_day  # riuso delle funzioni già scritte in tools/get_day.py
+import get_day
 
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Crea un nuovo file Rust per un giorno di Advent of Code."
-    )
-    parser.add_argument(
-        "-y", "--year",
-        type=int,
-        help="Anno (es. 2024)"
-    )
-    parser.add_argument(
-        "-d", "--day",
-        type=int,
-        help="Giorno (1-25)"
-    )
-
-    args = parser.parse_args()
-
-    # Se uno solo dei due è presente → errore
-    if (args.year is None) ^ (args.day is None):  # XOR
-        parser.error("Devi specificare *entrambi* -y/--year e -d/--day, oppure nessuno.")
-
-    # Nessun argomento → usa oggi
-    if args.year is None and args.day is None:
-        today = date.today()
-        args.year = today.year
-        args.day = today.day
-
-    return args
-
-
-def ensure_day_data(repo_root: Path, year: int, day: int) -> None:
-    """
-    Usa le funzioni di tools/get_day.py per assicurarsi che
-    instructions.md e input_1.txt esistano per year/day.
-    """
-    # Token di sessione AoC
-    token = get_day.get_session_token()
-
-    # Crea la cartella data/{year}/day_{NN}
-    day_dir = get_day.ensure_day_dir(repo_root, year, day)
-    with requests.Session() as session:
-        # Cookie di sessione AoC
-        session.cookies.set("session", token)
-        session.headers.update(
-            {"User-Agent": "AoC helper script (personal use)"}
-        )
-
-        get_day.download_instructions(session, year, day, day_dir)
-        get_day.download_input(session, year, day, day_dir)
 
 def ensure_workspace_member(rust_root: Path, member_path: str) -> None:
     """
@@ -166,7 +113,7 @@ def create_day_file(year_crate_dir: Path, year: int, day: int) -> None:
         print(f"[ERRORE] Il file {day_file} esiste già, non lo sovrascrivo.", file=sys.stderr)
         sys.exit(1)
 
-    template = f"""use aoclib::read_input;
+    template = f"""use aoclib::read_input_or_exit;
 
 const YEAR: i32 = {year};
 const DAY: u8 = {day};
@@ -182,43 +129,24 @@ fn part2(_input: &str) -> i64 {{
 }}
 
 fn main() {{
-    let input = read_input(YEAR, DAY, 1).expect("cannot read input");
+    let input = read_input_or_exit(YEAR, DAY, 1);
     println!("Part 1: {{}}", part1(&input));
     println!("Part 2: {{}}", part2(&input));
 }}
 """
-    day_file.write_text(template, encoding="utf-8")
+    with day_file.open("x", encoding="utf-8") as file:
+        file.write(template)
     print(f"[OK] Creato {day_file}")
 
 
 def main() -> None:
-    # Root del repo: un livello sopra tools/
-    repo_root = Path(__file__).resolve().parent.parent
-
-    args = parse_args()
-    year = args.year
-    day = args.day
-
-    if not (1 <= day <= 25):
-        print(
-            f"[WARN] Giorno sospetto: {day}. Advent of Code va tipicamente da 1 a 25.",
-            file=sys.stderr,
-        )
-
-    # 1) Assicuriamoci che esistano instructions & input_1
-    ensure_day_data(repo_root, year, day)
-
-    # 2) Assicuriamoci che esista la cartella rust/
-    rust_root = repo_root / "rust"
-    if not rust_root.exists():
-        print(f"[ERRORE] Non trovo la cartella {rust_root}. Creala e inizializza il workspace Rust.", file=sys.stderr)
-        sys.exit(1)
-
-    # 3) Assicuriamoci che esista il crate dell'anno (y{year}) con Cargo.toml
-    year_crate_dir = create_year_crate(rust_root, year)
-
-    # 4) Creiamo il file src/bin/day_{NN}.rs per quell'anno
-    create_day_file(year_crate_dir, year, day)
+    args = get_day.parse_args("Crea una soluzione Rust per un giorno di Advent of Code.")
+    year, day = args.year, args.day
+    rust_root = get_day.ROOT / "rust"
+    if (rust_root / "crates" / f"y{year}" / "src" / "bin" / f"day_{day:02d}.rs").exists():
+        raise SystemExit(f"La soluzione Rust per {year}/{day} esiste già.")
+    get_day.ensure_day_data(year, day)
+    create_day_file(create_year_crate(rust_root, year), year, day)
 
 
 if __name__ == "__main__":

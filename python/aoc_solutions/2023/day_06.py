@@ -77,8 +77,8 @@ def solve_1(test_string: Optional[str] = None) -> int:
 def solve_2(test_string: Optional[str] = None) -> int:
     raw = GI.input if test_string is None else test_string
     lines = [ln for ln in raw.splitlines() if ln.strip()]
-    if len(lines) < 2:    
-    return 0
+    if len(lines) < 2:
+        return 0
     big_time = int("".join(lines[0].split()[1:]))
     big_dist = int("".join(lines[1].split()[1:]))
     return _count_ways_math(big_time, big_dist)

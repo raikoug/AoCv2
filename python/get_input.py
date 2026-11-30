@@ -2,8 +2,14 @@
 from __future__ import annotations
 
 import inspect
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Optional
+
+
+CHECKOUT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class GetInput:
@@ -17,7 +23,7 @@ class GetInput:
         ./data/{year}/day_{NN}/input_{part}.txt
     """
     input: str
-    input_lines: list
+    input_list: list[str]
 
     def __init__(
         self,
@@ -70,10 +76,9 @@ class GetInput:
         self.day: int = day
         self.part: int = part
 
-        # Root del repo: assumo che questo file sia in ./python/get_input.py
-        # quindi repo_root è il parent della cartella python.
         if root is None:
-            root = Path(__file__).resolve().parent.parent
+            configured_root = os.getenv("AOC_ROOT")
+            root = Path(configured_root) if configured_root else CHECKOUT_ROOT
         self.root: Path = root
 
         # Path dell'input
@@ -85,13 +90,31 @@ class GetInput:
             / f"input_{self.part}.txt"
         )
 
-        if not self.path.exists():
+        try:
+            self.input = self.path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if self.part != 1:
+                raise
+            self._download_input()
+            self.input = self.path.read_text(encoding="utf-8")
+
+        self.input_list = self.input.splitlines()
+
+    def _download_input(self) -> None:
+        if not os.getenv("AOC_SESSION"):
             raise FileNotFoundError(
                 f"File di input non trovato: {self.path}\n"
-                "Hai già lanciato tools/get_day.py per questo giorno?"
-            )
+                "Imposta AOC_SESSION nell'ambiente del processo per il download automatico."
+            ) from None
 
-        # Contenuto effettivo dell'input
-        self.input: str = self.path.read_text(encoding="utf-8")
-        self.input_list : list = self.input.splitlines()
+        command = [
+            sys.executable, str(CHECKOUT_ROOT / "tools" / "get_day.py"),
+            "--input-only", "-y", str(self.year), "-d", str(self.day),
+        ]
+        try:
+            subprocess.run(command, env={**os.environ, "AOC_ROOT": str(self.root)}, check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise FileNotFoundError(
+                f"File di input non trovato: {self.path}\nDownload fallito: {error}"
+            ) from None
 

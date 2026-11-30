@@ -45,7 +45,7 @@ def _expand_universe(m: List[str]) -> Tuple[List[str], List[Tuple[int, int]]]:
 
 
 def _write_universe(m: List[str], file_name: str = "universe.txt") -> None:
-    out_path = Path(__file__).with_name(file_name)
+    out_path = GI.path.with_name(file_name)
     with out_path.open("w", encoding="utf8") as f:
         for row in m:
             f.write(row + "\n")

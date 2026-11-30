@@ -1,5 +1,5 @@
 import std/strutils
-import aoclib/aoc_input
+import ../../aoclib/aoc_input
 from strformat import fmt
 
 const

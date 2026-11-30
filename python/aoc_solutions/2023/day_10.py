@@ -125,7 +125,7 @@ def solve_2(test_string: Optional[str] = None) -> int:
     worm = _trace_loop(grid)
 
     total_inside_tiles = 0
-    out_path = Path(__file__).with_name("TF")
+    out_path = GI.path.with_name("TF")
 
     with out_path.open("w", encoding="utf8") as f:
         for i, row in enumerate(grid):

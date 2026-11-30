@@ -8,3 +8,5 @@ sympy
 networkx
 ipython
 matplotlib
+# 2025/10 usa PULP_CBC_CMD, incluso in PuLP 3.
+PuLP>=3,<4

@@ -171,8 +171,8 @@ class Antennas(Dict[str, Antenna]):
 
 def _count_antinodes(inputs: str, use_v2: bool) -> int:
     rows = inputs.splitlines()
-    if not rows:    
-    return 0
+    if not rows:
+        return 0
 
     max_row = len(rows) - 1
     max_col = len(rows[0]) - 1

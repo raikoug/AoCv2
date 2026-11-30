@@ -1,4 +1,4 @@
-use aoclib::read_input;
+use aoclib::read_input_or_exit;
 
 const YEAR: i32 = 2025;
 const DAY: u8 = 3;
@@ -48,7 +48,7 @@ fn both(input: &str, l: usize) -> i64 {
 
 
 fn main() {
-    let input = read_input(YEAR, DAY, 1).expect("cannot read input");
+    let input = read_input_or_exit(YEAR, DAY, 1);
     println!("Part 1: {}", both(&input, 2));
     println!("Part 2: {}", both(&input, 12));
 }

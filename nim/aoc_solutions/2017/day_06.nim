@@ -1,5 +1,5 @@
 import std/strutils
-import aoclib/aoc_input
+import ../../aoclib/aoc_input
 import sequtils
 
 const
@@ -51,7 +51,7 @@ proc part2*(input: string): int =
 
     history.add(registers)
   
-  let first_index = findIt(history, it == registers)
+  let first_index = history.find(registers)
   steps - first_index
 
 when isMainModule:

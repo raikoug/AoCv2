@@ -1,13 +1,22 @@
-/data
+/data/
 
-/.venv
+/.venv/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 
-.vscode/
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/launch.json
+!/.vscode/settings.json
+!/.vscode/tasks.json
+
+# Local credentials
+.env
+.env.*
+!.env.example
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -60,6 +69,7 @@ Cargo.lock
 
 
 # NIM
+nimcache/
 nim/aoc_solutions/**/day_[0-9][0-9]
 nim/aoc_solutions/**/day_[0-9][0-9].exe
 

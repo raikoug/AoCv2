@@ -195,11 +195,7 @@ def generate_dot(raw: str, filename: str | None = None) -> Path:
 
     dot_text = "\n".join(dot)
 
-    if filename is None:
-        # day_24.py -> day_24.dot
-        dest = Path(__file__).with_suffix(".dot")
-    else:
-        dest = Path(__file__).parent / filename
+    dest = GI.path.parent / (filename or "day_24.dot")
 
     dest.write_text(dot_text, encoding="utf-8")
     return dest
