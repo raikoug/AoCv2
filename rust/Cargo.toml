@@ -4,6 +4,7 @@ members = [
     "crates/y2024",
     "crates/y2025",
     "crates/y2017",
+    "crates/y2026",
 ]
 
 resolver = "2"
