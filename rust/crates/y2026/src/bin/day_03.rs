@@ -1,0 +1,20 @@
+use aoclib::read_input_or_exit;
+
+const YEAR: i32 = 2026;
+const DAY: u8 = 3;
+
+fn part1(_input: &str) -> i64 {
+    // TODO: implementa la logica della parte 1
+    0
+}
+
+fn part2(_input: &str) -> i64 {
+    // TODO: implementa la logica della parte 2
+    0
+}
+
+fn main() {
+    let input = read_input_or_exit(YEAR, DAY, 1);
+    println!("Part 1: {}", part1(&input));
+    println!("Part 2: {}", part2(&input));
+}
