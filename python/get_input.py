@@ -56,9 +56,11 @@ class GetInput:
         if day is None:
             stem = caller_file.stem  # es. "day_01"
             prefix = "day_"
-            suffix = "_not_mine"
+            suffixes: list[str] = ["_not_mine", "_tui"]
             if stem.startswith(prefix):
-                num_str = stem[len(prefix) :].replace(suffix, "")
+                num_str = stem[len(prefix) :]
+                for suffix in suffixes:
+                    num_str = num_str.replace(suffix, "")
                 try:
                     day = int(num_str)
                 except ValueError as exc:
