@@ -56,7 +56,8 @@ class GetInput:
         if day is None:
             stem = caller_file.stem  # es. "day_01"
             prefix = "day_"
-            suffixes: list[str] = ["_not_mine", "_tui"]
+            suffixes: list[str] = ["_not_mine", "_tui", "_astar",
+                                   "_game"]
             if stem.startswith(prefix):
                 num_str = stem[len(prefix) :]
                 for suffix in suffixes:
